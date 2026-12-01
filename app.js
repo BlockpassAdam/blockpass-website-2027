@@ -1,54 +1,59 @@
 /* ==========================================================================
-   Blockpass — Clean Commercial Website Interactivity
+   Blockpass — Interactive Behaviors (2027 Website)
    ========================================================================== */
 
 (function () {
-  // 1. Clean modal for Admin Console sign-up / Book a Call
-  const modal = document.getElementById('action-modal');
-  const modalTitle = document.getElementById('modal-title');
-  const modalDesc = document.getElementById('modal-desc');
-  const modalPrimary = document.getElementById('modal-primary');
-  const modalClose = document.getElementById('modal-close');
-
-  function openModal(title, desc, btnLabel, href) {
-    if (!modal) return;
-    modalTitle.textContent = title;
-    modalDesc.textContent = desc;
-    modalPrimary.textContent = btnLabel;
-    modalPrimary.setAttribute('href', href);
-    modal.classList.add('open');
+  // 1. Sticky Header Scroll Shadow
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   }
 
-  if (modalClose && modal) {
-    modalClose.addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('open');
+  // 2. Mobile Navigation Drawer
+  const mobileBtn = document.getElementById('mobile-menu-btn');
+  const mobileDrawer = document.getElementById('mobile-drawer');
+  if (mobileBtn && mobileDrawer) {
+    mobileBtn.addEventListener('click', () => {
+      mobileDrawer.classList.toggle('open');
     });
   }
 
-  document.querySelectorAll('[data-action]').forEach((el) => {
-    el.addEventListener('click', (e) => {
+  // 3. Watch 2-Min Demo Video Lightbox
+  const videoModal = document.getElementById('video-modal');
+  const videoFrame = document.getElementById('video-iframe');
+  const videoClose = document.getElementById('video-close');
+  const DEMO_URL = 'https://www.youtube.com/embed/6dNMhDw7vZY?autoplay=1&rel=0';
+
+  function closeVideoModal() {
+    if (!videoModal) return;
+    videoModal.classList.remove('open');
+    if (videoFrame) videoFrame.src = '';
+  }
+
+  document.querySelectorAll('[data-open-demo]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
       e.preventDefault();
-      const action = el.getAttribute('data-action');
-      if (action === 'console') {
-        openModal(
-          'Create your Blockpass account',
-          'You will be taken straight to the Blockpass Admin Console to start your 7-day free trial and pick your KYC & KYB plan.',
-          'Continue to Admin Console →',
-          'https://console.blockpass.org'
-        );
-      } else if (action === 'call') {
-        openModal(
-          'Book a call with our team',
-          'Pick a 20-minute slot with a Blockpass specialist to walk through White-Label KYC, CMEK privacy, or Compliance Tools.',
-          'Open Calendar Booking →',
-          'https://www.blockpass.org/book-your-call'
-        );
-      }
+      if (!videoModal || !videoFrame) return;
+      videoFrame.src = DEMO_URL;
+      videoModal.classList.add('open');
     });
   });
 
-  // 2. Compliance Tools Trial Form (Clean Customer Confirmation)
+  if (videoClose && videoModal) {
+    videoClose.addEventListener('click', closeVideoModal);
+    videoModal.addEventListener('click', (e) => {
+      if (e.target === videoModal) closeVideoModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && videoModal.classList.contains('open')) {
+        closeVideoModal();
+      }
+    });
+  }
+
+  // 4. Compliance Tools 30-Day Free Trial Form Submission
   document.querySelectorAll('.compliance-form').forEach((form) => {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -58,13 +63,13 @@
       const statusBox = form.parentElement.querySelector('.form-status');
       if (statusBox) {
         statusBox.innerHTML =
-          `<strong>Thank you, ${company || 'team'}!</strong> We've received your request for <strong>${tool}</strong>. Our team will email your 30-day free trial order form to <strong>${email}</strong> shortly and get your dashboard set up.`;
+          `<strong>Thank you, ${company || 'team'}!</strong> We've received your request for <strong>${tool}</strong>. Our team will send your short 30-day free trial order form to <strong>${email}</strong> and get your dashboard set up.`;
         statusBox.classList.add('show');
       }
     });
   });
 
-  // 3. Clean Tab Switcher (Pricing & Compliance Tools)
+  // 5. Generic Tab Switcher (Pricing, Compliance Tools & White-Label Showcase)
   document.querySelectorAll('[data-tab-group]').forEach((group) => {
     const buttons = group.querySelectorAll('[data-tab-target]');
     const panels = group.querySelectorAll('[data-tab-panel]');
@@ -89,6 +94,14 @@
           toolSelect.value = map[target];
         }
       });
+    });
+  });
+
+  // 6. FAQ Accordion (Pricing Page)
+  document.querySelectorAll('.faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      if (item) item.classList.toggle('open');
     });
   });
 })();
